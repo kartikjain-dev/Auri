@@ -148,27 +148,40 @@ All of these fail silently if ignored:
   are being retired; BREW docs/30). A service-role call must never reach a
   log, a chat or a commit.
 
-## No GitHub Actions; deploy after every merge
+## No GitHub Actions: local CI, then merge and deploy
 
 GitHub Actions is off for every Brew repo (2026-11-14: no paid CI; the
-workflows were removed). Nothing runs on push, so the agent does the checks
-and the deploy:
+workflows were removed). CI runs on this Mac instead, through two scripts in
+`~/Desktop/code/brewapps/`:
 
-- **Before merging:** run the repo's own checks locally (its `CLAUDE.md`
-  lists them, e.g. `flutter analyze`, `flutter test`, the MCP server build)
-  and report the real results.
-- **After every merge to the default branch** of an app with a web build,
-  deploy it from this Mac:
-  `~/Desktop/code/brewapps/deploy-vercel.sh <App>`
-  (BREW, Kurio, Synapse, WealthBrew, BrewHire; `all --if-changed` does every
-  app whose default branch moved). It deploys `origin/<default>` from a
-  `git archive` copy, so local branches, uncommitted work and untracked
-  files never ship. Report the change as live only after it prints `Ready`.
-- Batch merges: deploy once after the last merge, not per merge.
+- **`ci.sh <App> <PR#>`** runs the repo's checks on a clean checkout of the
+  PR merged into its current base, and posts the result to the PR as the
+  `local-ci` commit status (green/red check on GitHub). Checks: the repo's
+  `scripts/check.sh` if it has one, else `flutter analyze` + `flutter test`,
+  plus `npm ci` and the typecheck/build/test scripts of every Node package
+  with a lockfile, and Gradle unit tests for Android-only repos. Also takes a
+  branch or SHA (`ci.sh BREW master`), or no arguments inside a repo or
+  worktree to test its HEAD (pushed or not; `--no-status` posts nothing).
+  The clean checkout ignores untracked and gitignored files, so a pass can't
+  depend on local state. Logs: `~/.cache/brew-ci/logs/`.
+- **`merge.sh <App> <PR#>...`** is the only way to merge. It re-runs `ci.sh`
+  unless that head already passed on top of the base as it is now, merges with
+  `gh pr merge --squash --match-head-commit`, and then deploys once, after
+  the last PR (`--no-deploy` to skip, `--dry-run` to check only). Don't merge
+  with `gh pr merge` or the GitHub button: they skip the gate.
+- Run `ci.sh` before asking for review, and report its real result (pass or
+  the failing step). A red `local-ci` is a blocker, never "pre-existing".
+- **Deploys:** `merge.sh` calls `~/Desktop/code/brewapps/deploy-vercel.sh <App>`
+  for apps with a web build (BREW, Kurio, Synapse, WealthBrew, BrewHire;
+  `all --if-changed` does every app whose default branch moved). It deploys
+  `origin/<default>` from a `git archive` copy, so local branches, uncommitted
+  work and untracked files never ship. Report the change as live only after
+  it prints `Ready`.
 - No preview deploys. Vercel's Git integration is not used (Hobby can't
   connect private org repos).
-- Don't add workflows back without the owner's say-so; a local CI/CD runner
-  may replace this later.
+- Don't add workflows back without the owner's say-so. Possible next steps:
+  a launchd watcher that runs `ci.sh` on new PR heads by itself, or a
+  self-hosted runner.
 
 ## Pending user actions (Notion)
 
