@@ -171,6 +171,9 @@ workflows were removed). CI runs on this Mac instead, through two scripts in
   with `gh pr merge` or the GitHub button: they skip the gate.
 - Run `ci.sh` before asking for review, and report its real result (pass or
   the failing step). A red `local-ci` is a blocker, never "pre-existing".
+- Report evidence by where it ran: local CI is not hosted CI, merged is not
+  deployed, deployed is not owner-accepted, an emulator is not a physical
+  device, and a `simulated_release` receipt is test evidence only.
 - **Deploys:** `merge.sh` calls `~/Desktop/code/brewapps/deploy-vercel.sh <App>`
   for apps with a web build (BREW, Kurio, Synapse, WealthBrew, BrewHire;
   `all --if-changed` does every app whose default branch moved). It deploys
