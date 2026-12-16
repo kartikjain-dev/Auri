@@ -16,8 +16,8 @@ copy between `brew-shared` markers — edit the canonical file, then run
 
 Brew apps live under `~/Desktop/code/brewapps/`, one git repo per folder:
 BREW, BrewHire, BrewTales, BrewVoyage, Kurio, Synapse, Auri, WealthBrew.
-BrewVoyage as a standalone app was retired 2026-11-16; its trips live in Nook's
-`voyage` schema.
+BrewVoyage is an active standalone app, not retired (owner, 2026-12-16); its
+trips live in Nook's `voyage` schema.
 Synapse was NeuroBrew until 2026-11-07. Kurio was BrewWire until 2026-11-14. BrewSkolar was merged into
 Synapse and retired (2026-10-05). BrewFeed was retired 2026-11-13 (repo
 archived, `brewfeed` schema dropped); its Blogging work moved to BREW.
