@@ -164,13 +164,32 @@ workflows were removed). CI runs on this Mac instead, through two scripts in
   worktree to test its HEAD (pushed or not; `--no-status` posts nothing).
   The clean checkout ignores untracked and gitignored files, so a pass can't
   depend on local state. Logs: `~/.cache/brew-ci/logs/`.
+  Only one heavy run goes at a time on this Mac, across all apps; the others
+  wait their turn and then test the base as it is by then. Flutter is skipped
+  when a PR changes only files no Flutter test reads (Markdown and images in
+  `docs/`, root `*.md`, BREW's `mac-agent/`); Node tests always run.
 - **`merge.sh <App> <PR#>...`** is the only way to merge. It re-runs `ci.sh`
   unless that head already passed on top of the base as it is now, merges with
   `gh pr merge --squash --match-head-commit`, and then deploys once, after
   the last PR (`--no-deploy` to skip, `--dry-run` to check only). Don't merge
-  with `gh pr merge` or the GitHub button: they skip the gate.
-- Run `ci.sh` before asking for review, and report its real result (pass or
-  the failing step). A red `local-ci` is a blocker, never "pre-existing".
+  with `gh pr merge` or the GitHub button: they skip the gate. Given several
+  PRs, it tests them together once and then merges them; if that run fails it
+  tests them one by one. One merge per app at a time; the next one waits.
+- **One full run per PR, at merge time** (owner decision 2026-12-16: full runs
+  were overloading the Mac and blocking sessions):
+  - While coding, run only the tests for what you changed
+    (`flutter test test/path/x_test.dart`) plus `flutter analyze`.
+  - Don't run the whole suite directly (bare `flutter test`): it skips the
+    queue and slows every other run. If you need it, use `ci.sh`.
+  - Asking for review needs the focused tests and analyze, not `ci.sh`. Run
+    `ci.sh` earlier only for risky changes: shared code, dependencies,
+    migrations. Say which tests ran.
+  - Merging still needs the full run. `merge.sh` does it; don't run `ci.sh`
+    right before it. Merge approved PRs of one app in one `merge.sh` call.
+  - Run `ci.sh` and `merge.sh` in the background and carry on with other work.
+    Don't poll, sleep or build your own lock around them: they queue.
+- Report the real result (pass or the failing step). A red `local-ci` is a
+  blocker, never "pre-existing".
 - Report evidence by where it ran: local CI is not hosted CI, merged is not
   deployed, deployed is not owner-accepted, an emulator is not a physical
   device, and a `simulated_release` receipt is test evidence only.
