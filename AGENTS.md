@@ -202,6 +202,13 @@ workflows were removed). CI runs on this Mac instead, through two scripts in
   `origin/<default>` from a `git archive` copy, so local branches, uncommitted
   work and untracked files never ship. Report the change as live only after
   it prints `Ready`.
+- **Changing these scripts:** `ci.sh`, `merge.sh`, `asus-test.sh`,
+  `deploy-vercel.sh`, `sync-agent-rules.sh`, `gitleaks.toml` and
+  `asus-ci-setup.md` in `brewapps/` are links into `brewapps/scripts/`, its own
+  private repo (`kartikjain-dev/brew-scripts`). An edit is live for every
+  session at once, so test it, then commit only your change to `main` there
+  and push in the same job. Keep the links, and call the scripts by their
+  `brewapps/` paths.
 - No preview deploys. Vercel's Git integration is not used (Hobby can't
   connect private org repos).
 - Don't add workflows back without the owner's say-so. Possible next steps:
