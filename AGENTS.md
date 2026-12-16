@@ -177,8 +177,11 @@ workflows were removed). CI runs on this Mac instead, through two scripts in
   tests them one by one. One merge per app at a time; the next one waits.
 - **One full run per PR, at merge time** (owner decision 2026-12-16: full runs
   were overloading the Mac and blocking sessions):
-  - While coding, run only the tests for what you changed
-    (`flutter test test/path/x_test.dart`) plus `flutter analyze`.
+  - While coding, run only the tests for what you changed, plus
+    `flutter analyze`. Run them on the Asus, from the app's checkout or
+    worktree: `~/Desktop/code/brewapps/asus-test.sh test/path/x_test.dart`.
+    It takes `flutter test`'s arguments, sends uncommitted changes too, and
+    uses the Mac by itself when the Asus is off or busy.
   - Don't run the whole suite directly (bare `flutter test`): it skips the
     queue and slows every other run. If you need it, use `ci.sh`.
   - Asking for review needs the focused tests and analyze, not `ci.sh`. Run
