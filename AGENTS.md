@@ -18,9 +18,9 @@ Brew apps live under `~/Desktop/code/brewapps/`, one git repo per folder:
 BREW, BrewHire, BrewTales, BrewVoyage, Kurio, Synapse, Auri, WealthBrew.
 BrewVoyage is an active standalone app, not retired (owner, 2026-12-16); its
 trips live in Nook's `voyage` schema.
-Synapse was NeuroBrew until 2026-11-07. Kurio was BrewWire until 2026-11-14. BrewSkolar was merged into
-Synapse and retired (2026-10-05). BrewFeed was retired 2026-11-13 (repo
-archived, `brewfeed` schema dropped); its Blogging work moved to BREW.
+Former names (treat them as these apps): NeuroBrew → Synapse, BrewWire →
+Kurio, BrewSkolar → Synapse (retired), BrewFeed → BREW Blogging (retired,
+schema dropped).
 
 Not Brew, whatever older docs say: `craftsman`, `castack`, `WinCtrl`,
 `LitmusLLM`. Don't rename those or fold them into Brew docs.
@@ -210,32 +210,62 @@ workflows were removed). CI runs on this Mac instead, through two scripts in
 
 ## Pending user actions (Notion)
 
-Every job in a Brew app ends by updating that app's pending user actions in
-Notion, under **Brew Labs › Brew Apps Index**, one child page per app (e.g.
-"WealthBrew — what's done and what's left"). Applies at all times, to every
-job, whatever its size.
+Every job in a Brew app ends by recording that app's pending user actions,
+whatever its size. Their home is the app's child page under **Brew Labs ›
+Brew Apps Index** in Notion (e.g. "WealthBrew — what's done and what's
+left"), but a job doesn't load the Notion connector just for this.
 
-- Add anything only the user can do: secrets and API keys, dashboard toggles
-  (exposed schemas, OAuth), store/signing steps, device checks, decisions.
-- Tick or remove items that are done, after checking the live state (e.g. a
-  SQL query for Vault secrets), not from memory.
-- No page for the app yet: create one under Brew Apps Index.
-- The older "Steps for Live" database under bufferBrew Repos is not the target.
-- **Temporary fallback file.** If Notion is unavailable, the tool call fails,
-  or the update can't be finished in this job, write the pending items to
-  a persistent local file first:
-  `~/Desktop/code/brewapps/.pending-actions/<App>.md` (one file per
-  app, outside every repo, so nothing gets committed). Each entry is a
-  checkbox line with the date and the reason it is not yet in Notion. The
-  next job that reaches Notion for that app pushes the entries to the app's
-  page and then removes them from the file. Never treat an item as done
-  because it sits in the file; it counts as pending until it is on the Notion
-  page.
-- **Batch Notion writes.** Collect pending items in the job's local file as
-  they come up, then update Notion once at the end of the job, in a single
-  call that carries every change (adds, ticks and removals together). Don't
-  call the Notion MCP once per item; each extra call is more to fail and to
-  rate-limit.
+- List anything only the user can do: secrets and API keys, dashboard
+  toggles (exposed schemas, OAuth), store/signing steps, device checks,
+  decisions. Each item carries the date, the job or story it came from, and
+  the reason it is not yet in Notion (e.g. "worker, Notion deferred",
+  "Notion unavailable").
+- **Where a job records them** (first that works):
+  1. On the Mac: append checkbox lines to
+     `~/Desktop/code/brewapps/.pending-actions/<App>.md` (one per app,
+     outside every repo, so nothing gets committed).
+  2. Without that path (a cloud or remote worker) and with a story: log each
+     item on the story with `board_log_run` (action `handoff`), the summary
+     starting `PENDING-ACTION <App>:`.
+  3. With a PR but no board tools: put the same marked lines in the PR
+     description under "Not done / needs owner".
+  4. **Always, as the durable last resort**: every job's final message (the
+     Herder session's last reply, or the scheduled task's run output) ends
+     with a `PENDING-ACTION` section repeating each item and saying where
+     else it was recorded, or "nowhere else" when there was no story or PR
+     or a `board_log_run` call failed. Each item there starts with a stable
+     ID unique to that reply: `<session-or-run-id>/<reply time, UTC,
+     YYYYMMDDTHHMMSSZ>#<n>` (n = 1, 2, … within that reply), so two replies
+     in one session never share an ID.
+  - A job that already uses Notion for its own work may update the page
+    directly instead, as below.
+- **The flush is the owner's**, or a session the owner starts for it.
+  - Gather: first copy into the local file every `PENDING-ACTION` item from
+    job final messages marked "nowhere else" (the owner reads those; the
+    file is then the durable copy), keeping its ID at the start of the line.
+    Skip an ID that is already a line in the file or is listed under
+    "Acknowledged IDs" at the end of that file: it was copied or handled
+    before, so a re-read message can't bring it back. Then collect every **unacknowledged**
+    item: lines in the local files, `PENDING-ACTION` run entries without a
+    matching acknowledgement on the same story, and PR lines still marked
+    `PENDING-ACTION`. There is no "since last flush" cut-off.
+  - Push: per app, one Notion call carrying every change: add the items;
+    tick or remove done ones after checking the live state (e.g. a SQL query
+    for Vault secrets), not from memory. No page yet: create one under Brew
+    Apps Index. Not the older "Steps for Live" database. Don't call the
+    Notion MCP once per item; each extra call is more to fail and to
+    rate-limit.
+  - Acknowledge each exact item, and only after its app's Notion call
+    succeeded: delete its line from the local file, and if the line had a
+    final-message ID, append that ID to the file's "Acknowledged IDs" list
+    (never pruned by a flush); log
+    `PENDING-ACTION-FLUSHED <App>: <timestamp of the original entry>
+    <its first line>` on the story with `board_log_run`; or edit the PR line
+    from `PENDING-ACTION` to `PENDING-ACTION-FLUSHED`. If the Notion call or
+    an acknowledgement fails, leave the item unacknowledged: it stays
+    eligible for the next flush, which skips any item already on the page.
+- An item counts as pending until it is on the Notion page, wherever it was
+  recorded, and as done only when the live state says so.
 
 ## Latest APKs in Google Drive
 
