@@ -196,6 +196,21 @@ workflows were removed). CI runs on this Mac instead, through two scripts in
 - Report evidence by where it ran: local CI is not hosted CI, merged is not
   deployed, deployed is not owner-accepted, an emulator is not a physical
   device, and a `simulated_release` receipt is test evidence only.
+- **Tests that come with a change** (US-132):
+  - A behaviour change has a test for that behaviour. A bug fix has a
+    regression test that fails without the fix. If neither is practical, say
+    why in the PR and how you checked it instead.
+  - Never weaken, skip or delete a test or assertion, or re-record a baseline,
+    just to get a pass. Change one only when the intended behaviour changed or
+    the test itself is wrong, and say which and why in the PR. Quarantine a
+    flaky test only with a linked story, an owner and an end date, and never
+    count it as passed.
+  - Before asking for review, give the commit, where the tests ran, and what
+    passed, failed, was skipped or was flaky. If the story needs the owner's
+    acceptance, say it is still open.
+  - Use scripted tests for repeat checks. Drive a browser yourself only to
+    explore, to understand a failure the tests can't explain, or for a UX
+    review. Pass on a short result and the failing trace, not a full tour.
 - **Deploys:** `merge.sh` calls `~/Desktop/code/brewapps/deploy-vercel.sh <App>`
   for apps with a web build (BREW, Kurio, Synapse, WealthBrew, BrewHire;
   `all --if-changed` does every app whose default branch moved). It deploys
