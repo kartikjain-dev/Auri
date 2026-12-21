@@ -55,6 +55,11 @@ schema.
   it and treat it as the root; never edit or commit in a sibling app as a
   side effect.
 - Stage files by name. No `git add -A` / `git add .`.
+- **Link your work to the board.** On a story, log `board_log_run` with
+  `correlation_id` set to your own session id (`CLAUDE_CODE_SESSION_ID`), not a
+  free-text label, and tag any Command Center task you submit with
+  `session:<id>` next to the story tag. This is what lets usage be attributed
+  to a story as verified.
 - **Never commit `graphify-out/`** — not even as a separate graph commit. If an
   app's own docs say to commit the graph, flag the conflict instead.
 - Shared Flutter code lives in `kartikjain-dev/brew-packages`
@@ -73,6 +78,43 @@ schema.
   while you're editing the package. It rewrites `pubspec.lock` to a `path:`
   source; never commit the lock in that state. Delete the override, tag a
   brew-packages release, bump `ref`, `pub get`, then commit.
+
+## Engineering efficiency (US-262, Claude Code and Codex)
+
+Applies to every Brew repo and client. Workspace detail: `~/Desktop/code/AGENTS.md`
+§Engineering workflow. Existing approvals, reviews and security checks stay in force.
+
+- **Session-to-ticket correlation is mandatory.** Work on a story carries the
+  story id in its branch/worktree name and PR, every `board_log_run` entry uses
+  your real session id as `correlation_id` (Claude: `CLAUDE_CODE_SESSION_ID`;
+  Codex: its own thread id, never a label), and every Command Center task is
+  tagged `story:<id>` and `session:<id>`. Child agents, reviews and retries
+  repeat the same tags. Never invent a link afterwards.
+- **Compact context.** Read the ticket once and reuse a small brief (goal, story,
+  repo, head SHA, dirty files, approvals, checks, next action); refresh only
+  changed fields. Use the approved repository notes before re-reading the repo.
+- **Deterministic first.** Git, status, counts, parsing, CI results, file
+  discovery and exact matching are scripts, not model calls.
+- **Local models go through Command Center only.** Sanitized input piped to
+  `~/Desktop/code/.craftsman/local-task logs|summary|triage|extract` (Qwen 4B
+  for logs/summary, 9B for triage/extract; `--public` only for public or
+  synthetic input). No credentials or personal data. Check cited lines against
+  the source; use real exit codes and test receipts for decisions. Never call
+  Ollama or pick a machine yourself; if Command Center is down, do independent
+  work and wait.
+- **Escalate by need.** Sonnet 5.5 or GPT-6.2 Sol for routine work; Opus 5.5 or
+  GPT-6.3 Astra for architecture, security-sensitive changes, hard failures and
+  cross-repo reasoning. Respect an explicit model choice. A failed quality
+  check escalates one step; it does not loop.
+- **One implementer per routine package.** Delegate only independent,
+  authorized work; keep a warm session; reviews keep their isolation.
+- **Event-driven delivery.** Focused tests while coding; `ci.sh` and `merge.sh`
+  in the background with completion events; no polling loops, duplicate watchers
+  or duplicate full runs.
+- **Evidence-based completion.** Record head, commands, results and remaining
+  risk; checkpoint (goal, SHA, dirty files, decisions, next action) at every
+  handoff. Acceptance comes from explicit evidence and the owner, never from
+  agent text.
 
 ## Supabase projects
 
