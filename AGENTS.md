@@ -15,7 +15,7 @@ copy between `brew-shared` markers — edit the canonical file, then run
 ## Members
 
 Brew apps live under `~/Desktop/code/brewapps/`, one git repo per folder:
-BREW, BrewHire, BrewTales, BrewVoyage, Kurio, Synapse, Auri, WealthBrew.
+BREW, BrewHire, Loomi, BrewVoyage, Kurio, Synapse, Auri, WealthBrew.
 BrewVoyage is an active standalone app, not retired (owner, 2026-12-16); its
 trips live in Nook's `voyage` schema.
 Former names (treat them as these apps): NeuroBrew → Synapse, BrewWire →
