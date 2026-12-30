@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -389,4 +390,34 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('large text keeps the voice title, theme buttons and colour '
+      'names whole', (tester) async {
+    tester.view.physicalSize = const Size(480, 1400);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    RenderParagraph text(String label) =>
+        tester.renderObject<RenderParagraph>(find.text(label));
+
+    await tester.pumpWidget(
+      AuriApp(
+        settings: settings(),
+        appearance: AppearanceSettings(store: MemorySettingsStore()),
+      ),
+    );
+    expect(text('Device voice').didExceedMaxLines, isFalse);
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    for (final mode in ['System', 'Light', 'Dark']) {
+      expect(
+        text(mode).size.height,
+        lessThan(2 * text(mode).textScaler.scale(13)),
+        reason: '$mode stays on one line',
+      );
+    }
+    expect(text('Ocean').didExceedMaxLines, isFalse);
+  });
 }

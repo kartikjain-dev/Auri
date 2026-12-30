@@ -115,6 +115,7 @@ class _PlayerBarState extends State<PlayerBar> {
     final c = context.colors;
     final t = context.typography;
     final stop = widget.playing || widget.busy;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     return Material(
       color: c.surfaceElevated,
       child: SafeArea(
@@ -242,7 +243,7 @@ class _PlayerBarState extends State<PlayerBar> {
                                     children: [
                                       Text(
                                         widget.source.title,
-                                        maxLines: 1,
+                                        maxLines: largeText ? 3 : 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: t.titleSmall,
                                       ),

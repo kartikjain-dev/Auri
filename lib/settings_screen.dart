@@ -59,6 +59,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final t = context.typography;
     final kokoro = s.kokoroStatus;
     final appearance = widget.appearance;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final note = t.bodySmall.copyWith(color: c.textSecondary);
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -92,6 +93,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               children: [
                                 SegmentedButton<ThemeMode>(
                                   showSelectedIcon: false,
+                                  direction: largeText
+                                      ? Axis.vertical
+                                      : Axis.horizontal,
+                                  style: largeText
+                                      ? SegmentedButton.styleFrom(
+                                          shape: const RoundedRectangleBorder(
+                                            borderRadius: AppRadius.lgAll,
+                                          ),
+                                        )
+                                      : null,
                                   segments: const [
                                     ButtonSegment(
                                       value: ThemeMode.system,
@@ -536,7 +547,7 @@ class _Swatch extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.mdAll,
         child: SizedBox(
-          width: 72,
+          width: MediaQuery.textScalerOf(context).scale(72),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: Column(

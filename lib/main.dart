@@ -1895,71 +1895,99 @@ class _Editor extends StatelessWidget {
     final t = context.typography;
     final words = RegExp(r'\S+').allMatches(text.text).length;
     final minutes = (words / 170).ceil();
+    final textLine =
+        MediaQuery.textScalerOf(context).scale(t.reading.fontSize!) *
+        t.reading.height!;
     return Padding(
       padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            controller: title,
-            enabled: enabled,
-            style: t.headline,
-            textInputAction: TextInputAction.next,
-            decoration: _plain.copyWith(
-              hintText: 'Untitled',
-              hintStyle: t.headline.copyWith(color: c.textTertiary),
+      child: LayoutBuilder(
+        builder: (context, box) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Scrolls when large text or the keyboard leaves too little room, so
+            // the text field always keeps a line.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: (box.maxHeight - AppSpacing.lg - textLine).clamp(
+                  0.0,
+                  double.infinity,
+                ),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: title,
+                      enabled: enabled,
+                      style: t.headline,
+                      textInputAction: TextInputAction.next,
+                      decoration: _plain.copyWith(
+                        hintText: 'Untitled',
+                        hintStyle: t.headline.copyWith(color: c.textTertiary),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      words == 0
+                          ? 'Paste or write something, then press play.'
+                          : '$words ${words == 1 ? 'word' : 'words'} · about $minutes min to listen',
+                      style: t.bodySmall.copyWith(color: c.textSecondary),
+                    ),
+                    if (words == 0) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: enabled ? onPaste : null,
+                            icon: const Icon(
+                              Icons.content_paste_rounded,
+                              size: 18,
+                            ),
+                            label: const Text('Paste'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: enabled ? onImport : null,
+                            icon: const Icon(
+                              Icons.file_open_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('Import document'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'TXT, Markdown, PDF with text or EPUB',
+                        style: t.caption.copyWith(color: c.textTertiary),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            words == 0
-                ? 'Paste or write something, then press play.'
-                : '$words ${words == 1 ? 'word' : 'words'} · about $minutes min to listen',
-            style: t.bodySmall.copyWith(color: c.textSecondary),
-          ),
-          if (words == 0) ...[
             const SizedBox(height: AppSpacing.lg),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: enabled ? onPaste : null,
-                  icon: const Icon(Icons.content_paste_rounded, size: 18),
-                  label: const Text('Paste'),
+            Expanded(
+              child: TextField(
+                controller: text,
+                enabled: enabled,
+                expands: true,
+                maxLines: null,
+                minLines: null,
+                textAlignVertical: TextAlignVertical.top,
+                keyboardType: TextInputType.multiline,
+                style: t.reading,
+                decoration: _plain.copyWith(
+                  hintText: 'Text to read',
+                  hintStyle: t.reading.copyWith(color: c.textTertiary),
                 ),
-                OutlinedButton.icon(
-                  onPressed: enabled ? onImport : null,
-                  icon: const Icon(Icons.file_open_outlined, size: 18),
-                  label: const Text('Import document'),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'TXT, Markdown, PDF with text or EPUB',
-              style: t.caption.copyWith(color: c.textTertiary),
+                onChanged: (_) => onChanged(),
+              ),
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
-          Expanded(
-            child: TextField(
-              controller: text,
-              enabled: enabled,
-              expands: true,
-              maxLines: null,
-              minLines: null,
-              textAlignVertical: TextAlignVertical.top,
-              keyboardType: TextInputType.multiline,
-              style: t.reading,
-              decoration: _plain.copyWith(
-                hintText: 'Text to read',
-                hintStyle: t.reading.copyWith(color: c.textTertiary),
-              ),
-              onChanged: (_) => onChanged(),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
