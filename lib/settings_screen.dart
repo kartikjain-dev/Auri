@@ -537,6 +537,10 @@ class _Swatch extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = context.colors;
     final p = AppColors.of(palette, Theme.of(context).brightness);
+    final caption = context.typography.caption;
+    final labelScale =
+        MediaQuery.textScalerOf(context).scale(caption.fontSize!) /
+        caption.fontSize!;
     return Semantics(
       button: true,
       selected: selected,
@@ -547,7 +551,7 @@ class _Swatch extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.mdAll,
         child: SizedBox(
-          width: MediaQuery.textScalerOf(context).scale(72),
+          width: 72 * labelScale,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: Column(
@@ -580,7 +584,7 @@ class _Swatch extends StatelessWidget {
                   palette.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.typography.caption.copyWith(
+                  style: caption.copyWith(
                     color: selected ? current.text : current.textSecondary,
                     fontWeight: selected ? FontWeight.w600 : null,
                   ),

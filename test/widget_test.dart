@@ -27,6 +27,50 @@ IconButton playButton(WidgetTester tester) => tester.widget<IconButton>(
   ),
 );
 
+/// Android 14's curve at the 200% font setting: small text doubles, large text
+/// barely grows.
+class AndroidTextScaler extends TextScaler {
+  const AndroidTextScaler();
+
+  static const _curve = [
+    (0.0, 0.0),
+    (12.0, 24.0),
+    (14.0, 26.0),
+    (18.0, 30.0),
+    (24.0, 36.0),
+    (30.0, 38.0),
+    (100.0, 100.0),
+  ];
+
+  @override
+  double scale(double fontSize) {
+    for (var i = 1; i < _curve.length; i++) {
+      final (from, scaledFrom) = _curve[i - 1];
+      final (to, scaledTo) = _curve[i];
+      if (fontSize <= to) {
+        return scaledFrom +
+            (fontSize - from) / (to - from) * (scaledTo - scaledFrom);
+      }
+    }
+    return fontSize;
+  }
+
+  @override
+  double get textScaleFactor => 2;
+}
+
+/// Real letter widths: the test font draws every letter as a full square.
+Future<void> loadRoboto() async {
+  final fonts =
+      '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+  final loader = FontLoader('Roboto');
+  for (final weight in ['Regular', 'Medium', 'Bold']) {
+    final bytes = File('$fonts/Roboto-$weight.ttf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
 void main() {
   testWidgets('empty reader offers Paste and Import, and play waits for text', (
     tester,
@@ -419,5 +463,39 @@ void main() {
       );
     }
     expect(text('Ocean').didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('colour names stay whole with Android non-linear text scaling', (
+    tester,
+  ) async {
+    await loadRoboto();
+    tester.view.physicalSize = const Size(360, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 1400),
+            textScaler: AndroidTextScaler(),
+          ),
+          child: SettingsScreen(
+            settings: settings(),
+            appearance: AppearanceSettings(store: MemorySettingsStore()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final palette in AppPalette.values) {
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text(palette.label))
+            .didExceedMaxLines,
+        isFalse,
+        reason: palette.label,
+      );
+    }
   });
 }
