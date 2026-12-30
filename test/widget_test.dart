@@ -498,4 +498,32 @@ void main() {
       );
     }
   });
+
+  testWidgets('the title stays reachable on a short screen with the keyboard '
+      'open and 2× text', (tester) async {
+    await loadRoboto();
+    tester.view.physicalSize = const Size(360, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 568),
+            textScaler: TextScaler.linear(2),
+            viewInsets: EdgeInsets.only(bottom: 280),
+          ),
+          child: ReaderScreen(settings: settings()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(TextField).first.hitTestable(), findsOneWidget);
+
+    await tester.ensureVisible(find.byType(TextField).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField).last.hitTestable(), findsOneWidget);
+  });
 }
