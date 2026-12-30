@@ -213,6 +213,7 @@ class _PlayerBarState extends State<PlayerBar> {
                         label:
                             'Voice: ${widget.source.title}. ${widget.source.origin}. Change voice',
                         excludeSemantics: true,
+                        onTap: widget.onVoiceTap,
                         child: InkWell(
                           onTap: widget.onVoiceTap,
                           borderRadius: AppRadius.mdAll,

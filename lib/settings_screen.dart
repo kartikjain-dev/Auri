@@ -531,6 +531,7 @@ class _Swatch extends StatelessWidget {
       selected: selected,
       label: '${palette.label} colour',
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         borderRadius: AppRadius.mdAll,

@@ -334,6 +334,29 @@ void main() {
     expect(reopened.palette, AppPalette.auri);
   });
 
+  testWidgets('a screen reader can open the voice sheet and pick a colour', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final look = AppearanceSettings(store: MemorySettingsStore());
+    await tester.pumpWidget(AuriApp(settings: settings(), appearance: look));
+    tester.semantics.tap(
+      find.semantics.byLabel(RegExp(r'^Voice: .*Change voice$')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Device voice only'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    final other = AppPalette.values.firstWhere((p) => p != look.palette);
+    tester.semantics.tap(find.semantics.byLabel('${other.label} colour'));
+    await tester.pumpAndSettle();
+    expect(look.palette, other);
+    handle.dispose();
+  });
+
   for (final screen in ['reader', 'settings']) {
     testWidgets('$screen: small screen and 2× text do not overflow', (
       tester,
