@@ -59,6 +59,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final t = context.typography;
     final kokoro = s.kokoroStatus;
     final appearance = widget.appearance;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final note = t.bodySmall.copyWith(color: c.textSecondary);
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -92,6 +93,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               children: [
                                 SegmentedButton<ThemeMode>(
                                   showSelectedIcon: false,
+                                  direction: largeText
+                                      ? Axis.vertical
+                                      : Axis.horizontal,
+                                  style: largeText
+                                      ? SegmentedButton.styleFrom(
+                                          shape: const RoundedRectangleBorder(
+                                            borderRadius: AppRadius.lgAll,
+                                          ),
+                                        )
+                                      : null,
                                   segments: const [
                                     ButtonSegment(
                                       value: ThemeMode.system,
@@ -526,16 +537,21 @@ class _Swatch extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = context.colors;
     final p = AppColors.of(palette, Theme.of(context).brightness);
+    final caption = context.typography.caption;
+    final labelScale =
+        MediaQuery.textScalerOf(context).scale(caption.fontSize!) /
+        caption.fontSize!;
     return Semantics(
       button: true,
       selected: selected,
       label: '${palette.label} colour',
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         borderRadius: AppRadius.mdAll,
         child: SizedBox(
-          width: 72,
+          width: 72 * labelScale,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: Column(
@@ -568,7 +584,7 @@ class _Swatch extends StatelessWidget {
                   palette.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.typography.caption.copyWith(
+                  style: caption.copyWith(
                     color: selected ? current.text : current.textSecondary,
                     fontWeight: selected ? FontWeight.w600 : null,
                   ),
